@@ -42,8 +42,8 @@ Manager používá několik hlavních tabulek v databázi:
 | ----------- | ------------------------------------------------------------------- |
 | pcp_node    | Registrované Workery a jejich metadata                              |
 | pcp_plugin  | Registrované pluginy                                                |
-| pcp_profile | Profily pluginů, včetně JVM parametrů a payload definic             |
-| pcp_process | Naplánované a běžící procesy, jejich stav, batch_id, payload a logy |
+| pcp_profile | Profily pluginů včetně JVM parametrů             |
+| pcp_process | Naplánované a běžící procesy, jejich stav, batch_id, payload |
 
 ### Worker a pluginy
 
