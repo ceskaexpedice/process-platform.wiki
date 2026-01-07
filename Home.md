@@ -1,5 +1,3 @@
-# Home.md
-
 # Home
 
 **Process Platform** je framework pro řízení, plánování a vykonávání dlouhotrvajících nebo výpočetně náročných procesů. Platforma je distribuovaná a skládá se ze dvou hlavních typů komponent:
@@ -35,4 +33,3 @@
 
 * [Architecture](Architecture.md)
 * [Plugin Build & Worker Build](PluginBuild.md)
-* [Getting Started](GettingStarted.md)

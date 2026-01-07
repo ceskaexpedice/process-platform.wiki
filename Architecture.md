@@ -1,5 +1,3 @@
-# Architecture.md
-
 # Architecture
 
 ### Mermaid sequence diagram architektury
