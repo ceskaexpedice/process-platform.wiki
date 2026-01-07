@@ -9,7 +9,7 @@ sequenceDiagram
     participant Worker as Worker
     participant JVM as External JVM (Plugin)
 
-    ExtApp->>Manager: schedule(process, payload)
+    ExtApp->>Manager: schedule(profil, payload)
     Worker->>Manager: getNextScheduledProcess()
     Manager-->>Worker: process + payload
     Worker->>JVM: start PluginStarter with payload
@@ -19,21 +19,18 @@ sequenceDiagram
 
 ### Manager
 
-* Tomcat REST aplikace s Swagger dokumentací
+* Tomcat REST aplikace se Swagger dokumentací
 * Registry:
-
     * `pcp_node` – registrované Workery
     * `pcp_plugin` – registrované pluginy
     * `pcp_profile` – profily pluginů
 * Scheduling:
-
     * externí aplikace volají `schedule` → proces `PLANNED`
     * Worker si proces vyzvedne → `NOT_RUNNING`
     * Worker spouští JVM → `RUNNING` → reportuje stav → `FINISHED/FAILED/KILLED`
 * Batch / subprocesy:
-
-    * Plugin může sám schedulovat další procesy (`getScheduledProfiles()`)
-    * Manager preferuje batch affinity
+    * Plugin může sám schedulovat další procesy
+    * Manager preferuje batch affinity pri vyberu procesu ke zpracovani
 * REST endpointy pro informace z tabulek, download logů, delete/kill procesů
 * Dashboard UI
 
@@ -51,17 +48,12 @@ Manager používá několik hlavních tabulek v databázi:
 ### Worker a pluginy
 
 * **Worker = framework + pluginy** – Worker je aplikační framework, který poskytuje běhové prostředí:
-
     * Polling smyčka, REST API, logování
     * PluginStarter a PluginContext pro spuštění pluginů v separátním JVM
 * **Plugin** – konkrétní úloha, kterou Worker dokáže spustit (např. `import`, `index`)
-* **Profil** – konfigurace spuštění pluginu, obsahuje:
-
-    * payload, JVM parametry
-    * subprocesy, které plugin sám spouští (např. `Import` spouští `Index`)
+* **Profil** – konfigurace spuštění pluginu, obsahuje JVM parametry
 * Worker načte `profile.json` každého pluginu při startu a registruje schopnosti u Managera
 * Polling workflow:
-
     * Worker se dotazuje Managera na naplánované procesy (`getNextScheduledProcess`)
     * Spustí externí JVM pro daný plugin
     * Reportuje stav procesu zpět do Managera

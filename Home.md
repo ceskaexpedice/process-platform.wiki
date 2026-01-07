@@ -25,8 +25,8 @@
 
 ### Co je plugin a co je profil
 
-* **Plugin** – samostatná úloha, kterou Worker dokáže spustit. Např. plugin `import` importuje data, plugin `index` indexuje. Každý plugin obsahuje svůj JAR a metadata (payload, JVM parametry).
-* **Profil** – předdefinovaná konfigurace pluginu, která říká, jak se konkrétní plugin spouští. Profil může obsahovat parametry JVM, payload, a také subprocesy, které plugin sám může spustit.
+* **Plugin** – samostatná úloha, kterou Worker dokáže spustit. Např. plugin `import` importuje data, plugin `index` indexuje. Každý plugin obsahuje svůj JAR a metadata (payload, main classa také subprocesy, které plugin sám může spustit).
+* **Profil** – předdefinovaná konfigurace pluginu, která říká, jak se konkrétní plugin spouští. Profil může obsahovat parametry JVM a tyto lze pres REST API menit.
 * **Worker = framework + pluginy** – Worker je základní aplikační framework (polling, REST API, PluginStarter, logování) a k němu se přidávají pluginy a jejich profily, které definují konkrétní práci.
 
 ### Odkazy na další kapitoly
