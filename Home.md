@@ -31,5 +31,5 @@
 
 ### Odkazy na další kapitoly
 
-* [Architecture](Architecture.md)
-* [Plugin Build & Worker Build](PluginBuild.md)
+* [Architecture](Architecture)
+* [Plugin Build & Worker Build](PluginBuild)

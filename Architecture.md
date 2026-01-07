@@ -66,4 +66,4 @@ Manager používá několik hlavních tabulek v databázi:
     * Spustí externí JVM pro daný plugin
     * Reportuje stav procesu zpět do Managera
 
-Odkazy: [Home](Home.md), [Plugin Build & Worker Build](PluginBuild.md)
+Odkazy: [Home](Home), [Plugin Build & Worker Build](PluginBuild)
