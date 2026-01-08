@@ -144,6 +144,55 @@ graph LR
     B --> D[Index Plugin]
 ```
 
+---
+
+## 4. Dashboard a OpenAPI rozhraní
+
+Po úspěšném spuštění jsou **Process Manager i Worker** dostupné přes webové rozhraní.
+
+### Process Manager
+
+Manager poskytuje:
+
+* **Dashboard** – základní přehled běhu platformy
+* **OpenAPI** – dokumentované REST API
+
+Typicky dostupné na:
+
+```
+http://localhost:8091/process-manager
+http://localhost:8091/process-manager/openapi
+```
+
+Dashboard slouží zejména pro:
+
+* kontrolu běžících a naplánovaných procesů
+* diagnostiku stavu platformy
+
+OpenAPI rozhraní umožňuje:
+
+* programovou správu procesů
+* integraci s externími nástroji
+
+---
+
+### Worker
+
+Každý Worker má obdobné rozhraní:
+
+* základní stavový přehled
+* OpenAPI dokumentaci
+
+Typicky dostupné na:
+
+```
+http://localhost:8091/curator-worker
+http://localhost:8091/curator-worker/openapi
+```
+
+Konkrétní port a context path závisí na konfiguraci Dockeru a prostředí.
+
+---
 
 ## Shrnutí
 
