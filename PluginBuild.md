@@ -88,13 +88,11 @@ processes/platform/
 
 Každý `*Plugin` je opět **samostatný Gradle modul**.
 
----
-
-## 3. Obsah pluginu
+### Obsah pluginu
 
 Plugin obsahuje tři zásadní části:
 
-### 3.1 ProcessMethod (vstupní bod)
+#### ProcessMethod (vstupní bod)
 
 ```java
 public class ImportPlatformStarter {
@@ -125,7 +123,7 @@ Import.importMain(...)
 
 ---
 
-### 3.2 SPI implementace
+#### SPI implementace
 
 ```java
 public class ImportSPI extends AbstractPluginSpi {
@@ -155,7 +153,7 @@ SPI:
 
 ---
 
-### 3.3 Gradle plugin `processplatform.process`
+#### build.gradle pouzivajici Gradle plugin `processplatform.process`
 
 ```gradle
 plugins {
@@ -200,7 +198,7 @@ dependencies{
 
 ---
 
-## 4. Worker jako buildový modul
+## 3. Worker jako build modul
 
 `worker` modul **neobsahuje žádný Java kód**.
 
@@ -210,7 +208,7 @@ Jeho účel:
 * sestavit Worker runtime
 * vytvořit Docker image
 
-### 4.1 Příklad: curator/worker
+### Příklad: curator/worker
 
 ```gradle
 plugins {
@@ -266,7 +264,7 @@ jib {
 
 ---
 
-## 5. Výběr pluginů pro Worker
+## Výběr pluginů pro Worker
 
 ### Závislosti
 
@@ -294,7 +292,7 @@ processWorker {
 
 ---
 
-## 6. Výsledek buildu Workeru
+## Výsledek buildu Workeru
 
 Gradle plugin `processplatform.worker` vytvoří runtime layout:
 
@@ -315,7 +313,7 @@ Toto je **hotový Worker**, ještě bez Dockeru.
 
 ---
 
-## 7. Docker image pomocí Jib
+## Docker image pomocí Jib
 
 Jib:
 
@@ -333,7 +331,7 @@ Výsledkem je **deterministický Worker image** s pevnou sadou pluginů.
 
 ---
 
-## 8. Celkový build řetězec
+## Celkový build řetězec
 
 ```mermaid
 graph TD
