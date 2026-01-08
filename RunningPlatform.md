@@ -186,8 +186,8 @@ Každý Worker má obdobné rozhraní:
 Typicky dostupné na:
 
 ```
-http://localhost:8091/curator-worker
-http://localhost:8091/curator-worker/openapi
+http://localhost:8091/worker
+http://localhost:8091/worker/openapi
 ```
 
 Konkrétní port a context path závisí na konfiguraci Dockeru a prostředí.
