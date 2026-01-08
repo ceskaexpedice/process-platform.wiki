@@ -33,3 +33,4 @@
 
 * [Architecture](Architecture)
 * [Plugin Build & Worker Build](PluginBuild)
+* [Running the Platform](RunningPlatform)
