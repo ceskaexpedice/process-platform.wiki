@@ -1,6 +1,6 @@
-# PluginBuild
+# Plugin a Worker Build
 
-Tato stránka popisuje **jak se v projektu Kramerius vytváří procesy, z nich pluginy a z pluginů konkrétní Worker Docker image** v rámci *process-platform*.
+Tato stránka popisuje **jak se ve vybranem projektu - v nasem pripade Kramerius - vytváří procesy, z nich pluginy a z pluginů konkrétní Worker Docker image** v rámci *process-platform*.
 
 Navazuje na stránky:
 
@@ -97,8 +97,20 @@ Plugin obsahuje tři zásadní části:
 ### 3.1 ProcessMethod (vstupní bod)
 
 ```java
-@ProcessMethod
-public static void importMain(...)
+public class ImportPlatformStarter {
+
+    @ProcessMethod
+    public static void importMain(
+            @ParameterName("inputDataDir") @IsRequired String importDirFromArgs,
+            @ParameterName("startIndexer") @IsRequired Boolean startIndexerFromArgs,
+            @ParameterName("license") String license,
+            @ParameterName("collections")String addCollection,
+            @ParameterName("pathtype") String pathtype,
+            @ParameterName("indexationType") String scheduleStrategy
+    ) throws IOException, SolrServerException {
+        Import.importMain(inputDataDir.getAbsolutePath(), startIndexerFromArgs, license, addCollection, scheduleStrategy);
+    }
+}
 ```
 
 * označuje spustitelný proces
@@ -117,10 +129,21 @@ Import.importMain(...)
 
 ```java
 public class ImportSPI extends AbstractPluginSpi {
+
+
     @Override
     public String getMainClass() {
         return ImportPlatformStarter.class.getName();
     }
+
+    @Override
+    public Set<String> getScheduledProfiles() {
+        return Set.of(
+                "new_indexer_index_object",
+                "new_indexer_index_model"
+        );
+    }
+
 }
 ```
 
@@ -128,7 +151,7 @@ SPI:
 
 * umožňuje Workeru plugin objevit
 * definuje hlavní třídu
-* určuje podporované profily
+* určuje volitelne dalsi profily, ktere muze plugin planovat (subprocess)
 
 ---
 
@@ -142,19 +165,34 @@ plugins {
 
 Tento Gradle plugin:
 
-* zpracuje anotace
-* vygeneruje metadata
-* zaregistruje SPI
-* vytvoří **process-platform plugin JAR**
+* vytvori profile.json s profily pluginu
+* vytvori META-INF/services soubor pro process plugin SPI
+* vytvoří **process-platform plugin JAR** a vlozi do nej vyse uvedene soubory
 
 Konfigurace:
 
 ```gradle
+plugins {
+    id 'java-library'
+    id 'org.ceskaexpedice.processplatform.process' version '1.0.6'
+}
+
+description "Import FOXML format"
+
 processPlugin {
-    spiImplementation = 'org.kramerius.plugin.ImportSPI'
-    profiles = [
-        [profileId: 'import', description: 'Import FOXML', jvmArgs: ['-Xmx32g']]
+	spiImplementation='org.kramerius.plugin.ImportSPI'
+	profiles = [
+			[profileId: "import",description: "Import FOXML and NDKMETS format - legacy name of process",jvmArgs: ["-Xms1g","-Xmx32g"]]
+	]
+	excludeDependencies = [
+        'com.sun.jersey',
+        'javax.ws.rs'
     ]
+}
+
+dependencies{
+    implementation project(':processes:import')
+    implementation "org.ceskaexpedice:process-api:${processapiversion}"
 }
 ```
 
@@ -172,12 +210,57 @@ Jeho účel:
 * sestavit Worker runtime
 * vytvořit Docker image
 
-### Příklad: curator/worker
+### 4.1 Příklad: curator/worker
 
 ```gradle
 plugins {
-    id 'org.ceskaexpedice.processplatform.worker'
-    id 'com.google.cloud.tools.jib'
+	id 'com.google.cloud.tools.jib'
+    id 'org.ceskaexpedice.processplatform.worker' version '1.0.5'
+}
+
+dependencies {
+    implementation project(":processes:platform:curator:importPlugin")
+    implementation project(":processes:platform:curator:indexPlugin")
+}
+
+processWorker {
+	workerName = "curatorworker"
+	warArtifact = "org.ceskaexpedice:process-worker:${processapiversion}"
+
+	autoShareLibraries = true
+
+	plugins = [
+        project(":processes:platform:curator:importPlugin"),
+        project(":processes:platform:curator:indexPlugin"),
+    ]
+}
+
+
+jib {
+    from {
+        image = 'tomcat:9.0.87-jdk21-temurin-jammy' 
+    }
+    to {
+        image = "ceskaexpedice/curator-worker:${version}"
+    }
+    extraDirectories {
+        paths {
+            path {
+				from = project.file('build/worker/webapps').path
+                into = '/usr/local/tomcat/webapps' 
+            }            
+		}   
+        paths {
+            path {
+                from = project.file('build/worker/lib/plugins')
+                into = '/usr/local/tomcat/lib/plugins' 
+            }
+        }
+    }
+	container {
+		entrypoint = ['/usr/local/tomcat/bin/catalina.sh', 'run']
+        user = '0'
+    }
 }
 ```
 
@@ -189,7 +272,7 @@ plugins {
 
 ```gradle
 dependencies {
-    implementation project(':processes:platform:curator:import-foxml')
+    implementation project(':processes:platform:curator:importPlugin')
 }
 ```
 
@@ -201,8 +284,8 @@ Zajišťují, že pluginy jsou k dispozici pro build.
 processWorker {
     workerName = 'curatorworker'
     plugins = [
-        project(':processes:platform:curator:import-foxml'),
-        project(':processes:platform:curator:index')
+        project(':processes:platform:curator:importPlugin'),
+        project(':processes:platform:curator:indexPlugin')
     ]
 }
 ```
@@ -218,13 +301,16 @@ Gradle plugin `processplatform.worker` vytvoří runtime layout:
 ```
 build/worker/
  ├─ webapps/
- │   └─ process-worker.war
+ │   └─ processWorker.war
  └─ lib/
      └─ plugins/
-         ├─ import-plugin.jar
-         ├─ index-plugin.jar
+          └─ import/
+               ├─ importPlugin.jar
+          └─ index/
+               ├─ indexPlugin.jar
 ```
-
+Dalsi knihovny jar potrebne pro dany plugin se ulozi take do plugins/import - napr. import.jar z kramerius/processes
+nebo, pokud jsou sdilene s ostatnimi pluginy, primo do processWorker.war (WEB-INF/lib)
 Toto je **hotový Worker**, ještě bez Dockeru.
 
 ---
