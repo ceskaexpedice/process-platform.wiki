@@ -200,3 +200,5 @@ Konkrétní port a context path závisí na konfiguraci Dockeru a prostředí.
 * Worker se konfiguruje výhradně pomocí environment proměnných
 * Docker image Workeru už obsahuje všechny pluginy
 * Runtime konfigurace je oddělena od build-time konfigurace
+
+Odkazy: [Home](Home), [Plugin Build & Worker Build](PluginBuild)

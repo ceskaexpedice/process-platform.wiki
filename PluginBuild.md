@@ -354,3 +354,5 @@ Tento přístup umožňuje:
 * pevně definované workery
 * jednoduchý a reprodukovatelný build
 * jasné oddělení odpovědností
+
+Odkazy: [Home](Home), [Running the Platform](RunningPlatform)
