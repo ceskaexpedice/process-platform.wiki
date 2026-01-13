@@ -1,4 +1,4 @@
-# Home
+# Process Platform
 
 **Process Platform** je framework pro řízení, plánování a vykonávání dlouhotrvajících nebo výpočetně náročných procesů. Platforma je distribuovaná a skládá se ze dvou hlavních typů komponent:
 
