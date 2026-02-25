@@ -106,16 +106,18 @@ MANAGER_BASE_URL=http://localhost:8080
 WORKER_BASE_URL=http://localhost:8081
 WORKER_ID=curatorWorker
 WORKER_LOOP_SLEEP_SECS=10
+PROFILES_SUBSET=profile1,profile2
 ```
 
 #### Význam proměnných
 
-| Proměnná                 | Význam                                  |
-| ------------------------ | --------------------------------------- |
-| `MANAGER_BASE_URL`       | URL Process Managera                    |
-| `WORKER_BASE_URL`        | Veřejná URL Workeru (pro zpětné volání) |
-| `WORKER_ID`              | Jednoznačný identifikátor Workeru       |
-| `WORKER_LOOP_SLEEP_SECS` | Interval dotazování na Managera         |
+| Proměnná                 | Význam                                                                   |
+|--------------------------|--------------------------------------------------------------------------|
+| `MANAGER_BASE_URL`       | URL Process Managera                                                     |
+| `WORKER_BASE_URL`        | Veřejná URL Workeru (pro zpětné volání)                                  |
+| `WORKER_ID`              | Jednoznačný identifikátor Workeru                                        |
+| `WORKER_LOOP_SLEEP_SECS` | Interval dotazování na Managera (default 10)                             |
+| `PROFILES_SUBSET`        | Podmnozina profilu jako seznam oddeleny carkou (default vsechny profily) |
 
 > ⚠️ Hodnoty `MANAGER_BASE_URL` a `WORKER_BASE_URL` **musí být vždy přizpůsobeny prostředí** (Docker host, Kubernetes, VM apod.).
 
