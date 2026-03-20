@@ -106,6 +106,7 @@ MANAGER_BASE_URL=http://localhost:8080
 WORKER_BASE_URL=http://localhost:8081
 WORKER_ID=curatorWorker
 WORKER_LOOP_SLEEP_SECS=10
+WORKER_LOOP_PRINT_SECS=30
 PROFILES_SUBSET=profile1,profile2
 ```
 
@@ -117,6 +118,7 @@ PROFILES_SUBSET=profile1,profile2
 | `WORKER_BASE_URL`        | Veřejná URL Workeru (pro zpětné volání)                                  |
 | `WORKER_ID`              | Jednoznačný identifikátor Workeru                                        |
 | `WORKER_LOOP_SLEEP_SECS` | Interval dotazování na Managera (default 10)                             |
+| `WORKER_LOOP_PRINT_SECS` | Interval logovani, kterym worker dava najevo, ze je"alive" (default 30)  |
 | `PROFILES_SUBSET`        | Podmnozina profilu jako seznam oddeleny carkou (default vsechny profily) |
 
 > ⚠️ Hodnoty `MANAGER_BASE_URL` a `WORKER_BASE_URL` **musí být vždy přizpůsobeny prostředí** (Docker host, Kubernetes, VM apod.).
