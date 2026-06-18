@@ -72,7 +72,7 @@ NEXT_SCHEDULED_PROCESS_STRATEGY=TAG_MATCHING_ONLY
 GC_SCHEDULER_CHECK_INTERVAL=10000
 ```
 
-* určuje, jak casto manager kontroluje, jestli procesy, ktere bezi maji take odpovidajici bezici workery. pokud worker nebezi, proces se prevede do stavu FAILED
+* určuje, jak casto manager kontroluje, jestli procesy, ktere bezi, maji take odpovidajici bezici workery. Pokud worker nebezi, proces se prevede do stavu FAILED
 
 ---
 
