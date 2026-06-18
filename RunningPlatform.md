@@ -66,6 +66,14 @@ NEXT_SCHEDULED_PROCESS_STRATEGY=TAG_MATCHING_ONLY
 * určuje, jak Manager vybírá další proces ke spuštění
 * konkrétní význam strategií je popsán v samostatné kapitole dokumentace
 
+#### Ostatni
+
+```
+GC_SCHEDULER_CHECK_INTERVAL=10000
+```
+
+* určuje, jak casto manager kontroluje, jestli procesy, ktere bezi maji take odpovidajici bezici workery. pokud worker nebezi, proces se prevede do stavu FAILED
+
 ---
 
 ### Příklad spuštění Managera
