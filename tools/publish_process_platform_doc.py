@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 
 # Krok 1: Nacte vybuildenou markdown dokumentaci z ./out/process-platform-doc.md, pokud neni pres --input zadana jina cesta.
-# Krok 2: Nacte base URL a API klic z ~/.kramerius-doc-chat/doc_chat_api.json, pripadne pouzije hodnoty z argumentu.
-# Krok 3: Slozi cilovy endpoint /api/process-platform-doc a odesle dokumentaci jako JSON {"text": "..."} metodou POST.
+# Krok 2: Zjisti base URL API a API klic. Nejdriv pouzije argumenty prikazove radky, potom env promenne
+#         DOC_CHAT_API_URL a DOC_CHAT_API_KEY, a nakonec fallback config z ~/.documentation-chat-api/doc_chat_api.json.
+# Krok 3: Odesle dokumentaci jako JSON {"text": "..."} metodou PUT na endpoint
+#         /api/assistants/kramerius/documents/process-platform.
 # Krok 4: Vypise JSON odpoved serveru, nebo skonci explicitni chybou pri chybejicim vstupu, konfiguraci nebo neuspesnem HTTP volani.
 
 # python .\tools\publish_process_platform_doc.py
@@ -12,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import urllib.error
 import urllib.request
@@ -20,9 +23,11 @@ from pathlib import Path
 
 
 DEFAULT_INPUT_PATH = Path("out") / "process-platform-doc.md"
-DEFAULT_CONFIG_PATH = Path.home() / ".kramerius-doc-chat" / "doc_chat_api.json"
+DEFAULT_CONFIG_PATH = Path.home() / ".documentation-chat-api" / "doc_chat_api.json"
 DEFAULT_TIMEOUT_SECONDS = 60
-ENDPOINT_PATH = "/api/process-platform-doc"
+ENDPOINT_PATH = "/api/assistants/kramerius/documents/process-platform"
+ENV_API_URL = "DOC_CHAT_API_URL"
+ENV_API_KEY = "DOC_CHAT_API_KEY"
 
 
 @dataclass(frozen=True)
@@ -60,6 +65,21 @@ def endpoint_url(base_url: str) -> str:
     return parsed_base_url + ENDPOINT_PATH
 
 
+def read_optional_env(name: str) -> str | None:
+    value = os.environ.get(name)
+    if value is None or not value.strip():
+        return None
+
+    return value.strip()
+
+
+def read_config_if_needed(config_path: Path, config: ApiConfig | None) -> ApiConfig:
+    if config is not None:
+        return config
+
+    return read_api_config(config_path)
+
+
 def read_documentation(path: Path) -> str:
     if not path.is_file():
         raise FileNotFoundError(f"Soubor s dokumentaci neexistuje: {path}")
@@ -81,7 +101,7 @@ def publish_documentation(api_url: str, api_key: str, text: str, timeout_seconds
             "Accept": "application/json",
             "X-API-Key": api_key,
         },
-        method="POST",
+        method="PUT",
     )
 
     try:
@@ -111,7 +131,7 @@ def publish_documentation(api_url: str, api_key: str, text: str, timeout_seconds
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Odesle vybuildenou Process Platform dokumentaci do kramerius-doc-chat API."
+        description="Odesle vybuildenou Process Platform dokumentaci do documentation-chat API."
     )
     parser.add_argument(
         "--input",
@@ -128,17 +148,17 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--base-url",
         default=None,
-        help="Base URL kramerius-doc-chat API. Pokud neni zadana, pouzije se pole 'url' z konfigurace.",
+        help=f"Base URL documentation-chat API. Pokud neni zadana, pouzije se env {ENV_API_URL}, pripadne konfigurace.",
     )
     parser.add_argument(
         "--api-url",
         default=None,
-        help="Kompletni upload endpoint. Pokud je zadan, ma prednost pred --base-url i konfiguraci.",
+        help="Kompletni upload endpoint. Pokud je zadan, ma prednost pred --base-url, env a konfiguraci.",
     )
     parser.add_argument(
         "--api-key",
         default=None,
-        help="API klic. Pokud neni zadan, pouzije se pole 'configKey' z konfigurace.",
+        help=f"API klic. Pokud neni zadan, pouzije se env {ENV_API_KEY}, pripadne konfigurace.",
     )
     parser.add_argument(
         "--timeout-seconds",
@@ -156,15 +176,27 @@ def main() -> int:
 
     input_path = args.input.resolve()
     config_path = (args.config if args.config is not None else DEFAULT_CONFIG_PATH).expanduser().resolve()
-    config = read_api_config(config_path)
+    config: ApiConfig | None = None
 
     if args.api_url is not None:
         api_url = args.api_url.strip()
     else:
-        base_url = args.base_url.strip() if args.base_url is not None else config.base_url
+        if args.base_url is not None:
+            base_url = args.base_url.strip()
+        elif (env_api_url := read_optional_env(ENV_API_URL)) is not None:
+            base_url = env_api_url
+        else:
+            config = read_config_if_needed(config_path, config)
+            base_url = config.base_url
         api_url = endpoint_url(base_url)
 
-    api_key = args.api_key.strip() if args.api_key is not None else config.api_key
+    if args.api_key is not None:
+        api_key = args.api_key.strip()
+    elif (env_api_key := read_optional_env(ENV_API_KEY)) is not None:
+        api_key = env_api_key
+    else:
+        config = read_config_if_needed(config_path, config)
+        api_key = config.api_key
     if not api_url:
         raise RuntimeError("Upload endpoint nesmi byt prazdny.")
     if not api_key:
